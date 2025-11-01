@@ -1,0 +1,76 @@
+-- Create database
+CREATE DATABASE IF NOT EXISTS quiz_system;
+USE quiz_system;
+
+-- Users table (for admin login)
+CREATE TABLE IF NOT EXISTS users (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  username VARCHAR(50) UNIQUE NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  role ENUM('admin', 'teacher') DEFAULT 'teacher',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Quizzes table
+CREATE TABLE IF NOT EXISTS quizzes (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  title VARCHAR(255) NOT NULL,
+  description TEXT,
+  created_by INT NOT NULL,
+  is_active BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (created_by) REFERENCES users(id)
+);
+
+-- Questions table
+CREATE TABLE IF NOT EXISTS questions (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  quiz_id INT NOT NULL,
+  question_text TEXT NOT NULL,
+  option_a VARCHAR(255) NOT NULL,
+  option_b VARCHAR(255) NOT NULL,
+  option_c VARCHAR(255) NOT NULL,
+  option_d VARCHAR(255) NOT NULL,
+  correct_answer ENUM('A', 'B', 'C', 'D') NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (quiz_id) REFERENCES quizzes(id) ON DELETE CASCADE
+);
+
+-- Results table
+CREATE TABLE IF NOT EXISTS results (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  quiz_id INT NOT NULL,
+  student_name VARCHAR(255) NOT NULL,
+  student_id VARCHAR(50),
+  score INT NOT NULL,
+  total_questions INT NOT NULL,
+  percentage DECIMAL(5, 2),
+  submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (quiz_id) REFERENCES quizzes(id) ON DELETE CASCADE
+);
+
+-- Student answers table (for detailed tracking)
+CREATE TABLE IF NOT EXISTS student_answers (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  result_id INT NOT NULL,
+  question_id INT NOT NULL,
+  student_answer ENUM('A', 'B', 'C', 'D'),
+  is_correct BOOLEAN,
+  FOREIGN KEY (result_id) REFERENCES results(id) ON DELETE CASCADE,
+  FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE
+);
+
+-- Insert sample admin account (username: admin, password: 1234)
+INSERT INTO users (username, password, role) VALUES 
+('admin', '$2y$10$YIjlrBxvgXvVzVzVzVzVzOK8K8K8K8K8K8K8K8K8K8K8K8K8K8K8K', 'admin');
+
+-- Insert sample quiz
+INSERT INTO quizzes (title, description, created_by, is_active) VALUES 
+('Automotive Basics', 'Basic automotive knowledge assessment', 1, FALSE);
+
+-- Insert sample questions
+INSERT INTO questions (quiz_id, question_text, option_a, option_b, option_c, option_d, correct_answer) VALUES 
+(1, 'What is the function of a car alternator?', 'It powers the battery', 'It starts the engine', 'It changes gears', 'It controls the brakes', 'A'),
+(1, 'What does the transmission do?', 'It powers the battery', 'It transfers power to wheels', 'It changes gears', 'It controls the brakes', 'B'),
+(1, 'What is the purpose of the cooling system?', 'It powers the battery', 'It starts the engine', 'It regulates engine temperature', 'It controls the brakes', 'C'),
+(1, 'What does the brake system control?', 'It powers the battery', 'It starts the engine', 'It changes gears', 'It slows or stops the vehicle', 'D');
